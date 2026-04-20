@@ -22,7 +22,6 @@ st.markdown("""
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Main Title Styling */
     .main-title {
         font-weight: 700;
         font-size: 3rem;
@@ -39,7 +38,6 @@ st.markdown("""
         color: #86868B;
     }
 
-    /* Card Styling with Theme Awareness */
     .mentor-card {
         border-radius: 20px;
         padding: 24px;
@@ -50,11 +48,6 @@ st.markdown("""
         transition: all 0.3s cubic-bezier(0, 0, 0.5, 1);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
-    }
-
-    .mentor-card:hover {
-        transform: scale(1.02);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     }
 
     .mentor-name {
@@ -69,12 +62,6 @@ st.markdown("""
         font-size: 0.9rem;
         color: #86868B;
         margin-bottom: 16px;
-    }
-
-    .mentor-detail {
-        font-size: 0.95rem;
-        margin-bottom: 8px;
-        color: var(--text-color);
     }
 
     .detail-label {
@@ -93,7 +80,6 @@ st.markdown("""
         margin-top: 12px;
     }
 
-    /* Button Styling */
     .stButton>button {
         background-color: #0071E3;
         color: white !important;
@@ -101,100 +87,75 @@ st.markdown("""
         padding: 10px 24px;
         font-weight: 500;
         border: none;
-        transition: all 0.2s ease;
-    }
-
-    .stButton>button:hover {
-        background-color: #0077ED;
-        transform: translateY(-1px);
-    }
-
-    /* Input styling */
-    .stTextInput>div>div>input {
-        border-radius: 10px;
     }
     </style>
     """, unsafe_allow_html=True)
 
-# Cache data loading and model training
-@st.cache_data
-def load_and_prep_data():
-    data = pd.read_excel('mentor_data.xlsx')
-    data['techStack'] = data['techStack'].fillna('')
-    data['specialization'] = data['specialization'].fillna('')
-    data['profile_text'] = data['specialization'] + " " + data['techStack']
-    return data
+# LOAD DATA (Exactly as in code.py)
+data = pd.read_excel('mentor_data.xlsx')
 
-@st.cache_resource
-def train_model(data):
-    tfidf = TfidfVectorizer(max_features=100, stop_words='english')
-    tfidf_matrix = tfidf.fit_transform(data['profile_text']).toarray()
+# PREPROCESSING (Exactly as in code.py)
+data['techStack'] = data['techStack'].fillna('')
+data['specialization'] = data['specialization'].fillna('')
+data['profile_text'] = data['specialization'] + " " + data['techStack']
 
-    features = np.hstack((tfidf_matrix, data[['levelOfExperience']].values))
+# TF-IDF (Exactly as in code.py)
+tfidf = TfidfVectorizer(max_features=100, stop_words='english')
+tfidf_matrix = tfidf.fit_transform(data['profile_text']).toarray()
 
-    scaler = StandardScaler()
-    features_scaled = scaler.fit_transform(features)
+# FEATURES (Exactly as in code.py)
+features = np.hstack((tfidf_matrix, data[['levelOfExperience']].values))
 
-    kmeans = KMeans(n_clusters=5, random_state=42)
-    mentor_clusters = kmeans.fit_predict(features_scaled)
-    data['cluster'] = mentor_clusters
+# SCALER (Exactly as in code.py)
+scaler = StandardScaler()
+features_scaled = scaler.fit_transform(features)
 
-    return tfidf, scaler, features_scaled, data
+# K-MEANS (Exactly as in code.py)
+kmeans = KMeans(n_clusters=5, random_state=42)
+mentor_clusters = kmeans.fit_predict(features_scaled)
+data['cluster'] = mentor_clusters
 
-# Load data and model
-data = load_and_prep_data()
-tfidf, scaler, features_scaled, data = train_model(data)
-
-# Header section
+# UI
 st.markdown('<h1 class="main-title">Mentor Match</h1>', unsafe_allow_html=True)
 st.markdown('<p class="sub-title">Find the perfect mentor to accelerate your career.</p>', unsafe_allow_html=True)
 
-# Main layout
 col1, col2 = st.columns([1, 2], gap="large")
 
 with col1:
     st.markdown("### Your Preferences")
-    with st.container():
-        specialization = st.text_input("Desired Specialization", placeholder="e.g., Software Engineering")
-        tech_stack = st.text_input("Preferred Tech Stack", placeholder="e.g., Python, React")
-        experience_level = st.number_input("Preferred Mentor Experience (Years)", min_value=0, max_value=50, value=5)
-
-        find_button = st.button("Find My Match")
+    specialization = st.text_input("Desired Specialization", placeholder="e.g., Software Engineering")
+    tech_stack = st.text_input("Preferred Tech Stack", placeholder="e.g., Python, React")
+    experience_level = st.text_input("Preferred Mentor Experience Level", value="5")
+    find_button = st.button("Find My Match")
 
 with col2:
     if find_button:
-        # Preprocess user input
-        user_text = f"{specialization} {tech_stack}"
-        user_tfidf = tfidf.transform([user_text]).toarray()
-        user_features = np.hstack((user_tfidf, [[float(experience_level)]]))
-        user_features_scaled = scaler.transform(user_features)
+        try:
+            # RECOMMENDATION LOGIC (Exactly as in code.py's functions)
+            user_text = f"{specialization} {tech_stack}"
+            user_tfidf = tfidf.transform([user_text]).toarray()
+            user_features = np.hstack((user_tfidf, [[float(experience_level)]]))
+            user_features_scaled = scaler.transform(user_features)
+            
+            similarities = cosine_similarity(user_features_scaled, features_scaled)[0]
+            data['similarity'] = similarities
+            top_mentors = data.sort_values(by='similarity', ascending=False).head(3)
 
-        # Recommendation logic
-        similarities = cosine_similarity(user_features_scaled, features_scaled)[0]
-        data['similarity'] = similarities
-        top_mentors = data.sort_values(by='similarity', ascending=False).head(3)
-
-        st.markdown("### Top Recommendations")
-
-        for _, mentor in top_mentors.iterrows():
-            st.markdown(f"""
-                <div class="mentor-card">
-                    <div class="mentor-name">{mentor['userName']}</div>
-                    <div class="mentor-title">{mentor['professionalTitle']}</div>
-                    <div class="mentor-detail"><span class="detail-label">Specialization:</span> {mentor['specialization']}</div>
-                    <div class="mentor-detail"><span class="detail-label">Tech Stack:</span> {mentor['techStack']}</div>
-                    <div class="mentor-detail"><span class="detail-label">Experience:</span> {mentor['levelOfExperience']} years</div>
-                    <div class="mentor-detail"><span class="detail-label">LinkedIn:</span> <a href="{mentor['linkedin']}" target="_blank">View Profile</a></div>
-                    <div class="mentor-detail"><span class="detail-label">Reviews:</span> {mentor['combined_reviews'][:200]}...</div>
-                    <div class="similarity-badge">Match Score: {mentor['similarity']:.1%}</div>
-                </div>
-            """, unsafe_allow_html=True)
+            st.markdown("### Top Recommendations")
+            for _, mentor in top_mentors.iterrows():
+                st.markdown(f"""
+                    <div class="mentor-card">
+                        <div class="mentor-name">{mentor['userName']}</div>
+                        <div class="mentor-title">{mentor['professionalTitle']}</div>
+                        <div class="mentor-detail"><span class="detail-label">Specialization:</span> {mentor['specialization']}</div>
+                        <div class="mentor-detail"><span class="detail-label">Tech Stack:</span> {mentor['techStack']}</div>
+                        <div class="mentor-detail"><span class="detail-label">Experience:</span> {mentor['levelOfExperience']} years</div>
+                        <div class="mentor-detail"><span class="detail-label">LinkedIn:</span> <a href="{mentor['linkedin']}" target="_blank">View Profile</a></div>
+                        <div class="mentor-detail"><span class="detail-label">Reviews:</span> {mentor['combined_reviews']}</div>
+                        <div class="similarity-badge">Match Score: {mentor['similarity'] * 100:.1f}%</div>
+                    </div>
+                """, unsafe_allow_html=True)
+        except ValueError:
+            st.error("Please enter a valid number for experience level.")
     else:
-        st.info("Enter your preferences on the left and click 'Find My Match' to see recommendations.")
-
-# Footer
-st.markdown("""
-    <div style="text-align: center; margin-top: 5rem; color: #86868B; font-size: 0.8rem;">
-        &copy; 2026 Mentor Match System. Designed with precision.
-    </div>
-""", unsafe_allow_html=True)
+        st.info("Enter your preferences and click 'Find My Match'.")
