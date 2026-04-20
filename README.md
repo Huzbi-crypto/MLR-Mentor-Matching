@@ -109,9 +109,3 @@ Your Excel file should contain columns like:
 
 ---
 
-## 👤 Author
-
-Abhay Kumar
-🔗 GitHub: https://github.com/abhay6205
-
-⭐ If this project helped you, don’t forget to star the repository!
