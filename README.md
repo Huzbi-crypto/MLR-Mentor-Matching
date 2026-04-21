@@ -1,111 +1,148 @@
-# 🤝 Mentor–Mentee Matching System
+# Mentor Matching and ML Evaluation Suite
 
-An **AI-powered recommendation system** that helps mentees find the most suitable mentors based on **specialization**, **tech stack**, and **experience** using **TF-IDF**, **K-Means clustering**, and **cosine similarity**.
+This project now covers two use cases:
 
----
+1. A mentor recommendation workflow built on profile similarity and clustering.
+2. A broader machine learning evaluation pipeline that satisfies the assignment requirements for classification, regression, clustering, ensemble learning, and reinforcement learning.
 
-## 📌 Project Structure
+## Project Files
 
-mentor-mentee_matching/
-│── app.py             # New! Apple-inspired Web Interface (Streamlit)
-│── code.py            # Original CLI-based program
-│── mentor_data.xlsx   # Dataset of mentors
-│── requirements.txt   # Project dependencies
-│── setup.py           # Cross-platform automated setup script
-└── README.md          # Project documentation
+- `app.py`: Streamlit interface for mentor recommendations.
+- `code.py`: Main analysis script and CLI entry point.
+- `mentor_data.xlsx`: Mentor dataset used for recommendation and supervised/unsupervised learning tasks.
+- `requirements.txt`: Python dependencies.
+- `setup.py`: Optional setup helper for creating a virtual environment and launching the app.
 
----
+## Implemented Requirements
 
-## 🌟 Features
+### 1. Model Implementation
 
-- 🖥 **Clean Web Interface**: Minimalist Apple-inspired UI with light/dark mode support.
-- 🔍 **Smart Recommendations**: Recommends top mentors based on similarity score.
-- 🧠 **ML-powered Matching**: TF-IDF + K-Means + Cosine Similarity.
-- 📊 **Cluster-based Grouping**: Intelligent grouping of mentors.
-- 📎 **Detailed Profiles**: Displays name, title, tech stack, reviews, LinkedIn, etc.
-- 🖥 **CLI Option**: Still works via terminal for power users.
+- Classification:
+  - K-Nearest Neighbors
+  - Support Vector Machine (Linear SVM)
+  - Decision Tree
+- Regression:
+  - Linear Regression
+- Clustering:
+  - K-Means
+- Reinforcement Learning:
+  - Q-Learning on a grid-world robotic navigation task
 
----
+### 2. Ensemble Learning
 
-## 🚀 Getting Started (Automated Setup)
+- Bagging with Decision Trees
+- Boosting with AdaBoost
 
-The easiest way to set up and run the project on any system (Windows, macOS, or Linux) is using the included `setup.py` script.
+### 3. Evaluation Metrics
 
-### 1️⃣ Clone the Repository
+- Classification:
+  - Accuracy
+  - Precision
+  - Recall
+  - F1-score
+- Regression:
+  - RMSE
+  - MAE
+  - R^2
+- Clustering:
+  - Silhouette Score
+  - Davies-Bouldin Index
+- Q-Learning:
+  - Cumulative reward
+  - Convergence episode
+  - Greedy-policy success rate
+
+### 4. Comparative Analysis
+
+`code.py` prints a comparative analysis that discusses:
+
+- Performance differences across the models
+- Computational complexity tradeoffs
+- Suitability for robotics-style applications
+
+## Setup
+
+Create and activate a virtual environment, then install the requirements:
+
 ```bash
-git clone https://github.com/Huzbi-crypto/MLR-Mentor-Matching
-cd mentor-mentee_matching
-```
-
-### 2️⃣ Run the Automated Setup
-This script will automatically create a virtual environment, install all dependencies, and launch the web app.
-```bash
-python setup.py
-```
-
----
-
-## 🛠 Manual Setup (Virtual Environment)
-
-If you prefer to set it up manually, follow these steps:
-
-### 1️⃣ Create a Virtual Environment
-```bash
-# Windows
 python -m venv venv
-.\venv\Scripts\activate
-
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 2️⃣ Install Dependencies
-```bash
+venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 3️⃣ Run the Project
+## Running the Project
 
-#### **Web Interface (Recommended)**
-```bash
-streamlit run app.py
-```
+### Run in Interactive Mode
 
-#### **CLI Interface**
 ```bash
 python code.py
 ```
 
----
+This now prompts the user for:
 
-## 🧠 How the Algorithm Works
+- whether to run analysis, recommendations, or both
+- the dataset path
+- the number of Q-learning episodes when analysis is selected
+- the number of mentor recommendations when recommendation mode is selected
 
-| Stage                  | Technique Used                |
-| ---------------------- | ----------------------------- |
-| Profile representation | TF-IDF Vectorization          |
-| Experience addition    | Numeric feature concatenation |
-| Feature scaling        | StandardScaler                |
-| Mentor grouping        | K-Means Clustering            |
-| Mentor ranking         | Cosine Similarity             |
+### Run the Full ML Analysis
 
-🔁 Recommends the **top 3 most relevant mentors** based on the mentee’s input.
+```bash
+python code.py --mode analyze
+```
 
----
+This runs:
 
-## 📁 Dataset Requirements
+- Multi-class classification experiments
+- Ensemble classification experiments
+- Regression evaluation
+- K-Means clustering search and scoring
+- Q-learning navigation experiment
+- Comparative analysis summary
 
-Your Excel file should contain columns like:
+### Run the Mentor Recommendation CLI
 
-| Column Name       | Example                                                 |
-| ----------------- | ------------------------------------------------------- |
-| userName          | Rahul Sharma                                            |
-| professionalTitle | Senior Backend Developer                                |
-| specialization    | Web Development, Microservices                          |
-| techStack         | Java, SpringBoot, SQL                                   |
-| levelOfExperience | 6                                                       |
-| linkedin          | [https://linkedin.com/in/](https://linkedin.com/in/)... |
-| combined_reviews  | Very helpful and supportive mentor                      |
+```bash
+python code.py --mode recommend
+```
 
----
+### Run Both
 
+```bash
+python code.py --mode all
+```
+
+### Launch the Web App
+
+```bash
+streamlit run app.py
+```
+
+## Dataset Notes
+
+The current dataset includes these core columns:
+
+- `userName`
+- `professionalTitle`
+- `specialization`
+- `techStack`
+- `levelOfExperience`
+- `linkedin`
+- `combined_reviews`
+
+`code.py` uses these fields in different ways:
+
+- `specialization` is the classification target.
+- `levelOfExperience` is the regression target after numeric cleaning.
+- profile text fields are vectorized with TF-IDF for recommendation, classification, regression, and clustering.
+
+## Recommendation Logic
+
+The mentor recommendation pipeline uses:
+
+- TF-IDF vectorization on mentor profiles
+- feature scaling
+- K-Means clustering
+- cosine similarity ranking
+
+It returns the top mentor matches for a user's requested specialization, tech stack, and preferred experience level.
