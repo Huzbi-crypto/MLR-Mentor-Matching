@@ -33,7 +33,7 @@ The easiest way to set up and run the project on any system (Windows, macOS, or 
 
 ### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/abhay6205/mentor-mentee_matching.git
+git clone https://github.com/Huzbi-crypto/MLR-Mentor-Matching
 cd mentor-mentee_matching
 ```
 
@@ -81,13 +81,13 @@ python code.py
 
 ## 🧠 How the Algorithm Works
 
-| Stage | Technique Used |
-|--------|---------------|
-| Profile representation | TF-IDF Vectorization |
-| Experience addition | Numeric feature concatenation |
-| Feature scaling | StandardScaler |
-| Mentor grouping | K-Means Clustering |
-| Mentor ranking | Cosine Similarity |
+| Stage                  | Technique Used                |
+| ---------------------- | ----------------------------- |
+| Profile representation | TF-IDF Vectorization          |
+| Experience addition    | Numeric feature concatenation |
+| Feature scaling        | StandardScaler                |
+| Mentor grouping        | K-Means Clustering            |
+| Mentor ranking         | Cosine Similarity             |
 
 🔁 Recommends the **top 3 most relevant mentors** based on the mentee’s input.
 
